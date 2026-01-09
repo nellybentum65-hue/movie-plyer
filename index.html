@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .player {
+            width: 700px;
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.7);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 10px;
+            background: black;
+        }
+
+        .controls {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button {
+            padding: 6px 12px;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b20710;
+        }
+
+        input[type="range"] {
+            flex: 1;
+        }
+
+        .time {
+            color: white;
+            font-size: 14px;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .file-input {
+            margin-bottom: 10px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="player">
+
+    <!-- Video upload -->
+    <div class="file-input">
+        <input type="file" id="videoFile" accept="video/*">
+    </div>
+
+    <video id="video"></video>
+
+    <div class="controls">
+        <button onclick="playPause()">▶ / ⏸</button>
+        <button onclick="stopVideo()">⏹</button>
+
+        <input type="range" id="progress" value="0">
+
+        <span class="time" id="time">0:00 / 0:00</span>
+
+        <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+
+        <button onclick="fullscreen()">⛶</button>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById("video");
+    const progress = document.getElementById("progress");
+    const volume = document.getElementById("volume");
+    const time = document.getElementById("time");
+    const videoFile = document.getElementById("videoFile");
+
+    // Load selected video
+    videoFile.addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+            const videoURL = URL.createObjectURL(file);
+            video.src = videoURL;
+            video.load();
+            video.play();
+        }
+    });
+
+    function playPause() {
+        if (video.paused) {
+            video.play();
+        } else {
+            video.pause();
+        }
+    }
+
+    function stopVideo() {
+        video.pause();
+        video.currentTime = 0;
+    }
+
+    video.addEventListener("timeupdate", () => {
+        progress.value = (video.currentTime / video.duration) * 100 || 0;
+
+        let currentMin = Math.floor(video.currentTime / 60);
+        let currentSec = Math.floor(video.currentTime % 60);
+        let durationMin = Math.floor(video.duration / 60) || 0;
+        let durationSec = Math.floor(video.duration % 60) || 0;
+
+        if (currentSec < 10) currentSec = "0" + currentSec;
+        if (durationSec < 10) durationSec = "0" + durationSec;
+
+        time.textContent = `${currentMin}:${currentSec} / ${durationMin}:${durationSec}`;
+    });
+
+    progress.addEventListener("input", () => {
+        video.currentTime = (progress.value / 100) * video.duration;
+    });
+
+    volume.addEventListener("input", () => {
+        video.volume = volume.value;
+    });
+
+    function fullscreen() {
+        if (video.requestFullscreen) {
+            video.requestFullscreen();
+        }
+    }
+</script>
+
+</body>
+</html>
